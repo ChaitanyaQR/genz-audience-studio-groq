@@ -1,3 +1,71 @@
+## Tech Stack & Libraries
+
+| Layer | Technology / Library | Purpose |
+| :--- | :--- | :--- |
+| **MCP & API Server** | `FastMCP` (Python, Streamable HTTP) | Exposes `/mcp` protocol endpoint, `/health` diagnostics, and hosts the interactive Studio UI |
+| **AI Gateway** | Custom pure-Python (`local_gateway.py`) | OpenAI/LiteLLM-compatible local proxy handling PII redaction, exact-match caching, fallback routing, and JSONL audit logging |
+| **LLM Inference** | **Groq API** (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) | Fast, low-latency generation for concept evaluations, SSR scoring, and live multi-turn persona chat |
+| **State & Storage** | **DuckDB** (`studio.duckdb`) | Embedded analytical database storing demo users, concept tests, cohort runs, and review approvals |
+| **Scoring & Validation** | `src/ssr_scorer.py`, `src/validation_engine.py` | Structured Synthetic Response (SSR) 1–5 rating and output validation |
+| **Frontend UI** | HTML5 / CSS3 / Vanilla JS | Lightweight browser studio (`frontend/genz_audience_studio.html`) with live gateway & cost status badges |
+
+---
+
+## Approach & Key Engineering Decisions
+
+1. **Decoupled Gateway Pattern (`local_gateway.py` on port `4000`)**
+   Instead of calling Groq directly from application code, every prompt passes through a local OpenAI-compatible gateway. This gives a single control plane for:
+   - **Pre-call guardrails:** Blocking sensitive patterns (e.g., SSNs) and redacting PII (e.g., emails) *before* data leaves the machine.
+   - **Exact-match caching:** Repeated prompts return in **~0.5 ms** at **$0.00** cost (verified via cache counters in the UI header).
+   - **Automatic model fallback:** Seamlessly routes to a secondary model (`openai/gpt-oss-20b`) on `404`/`429` or provider errors.
+   - **Cost & latency observability:** Every call logs tokens, cache hit status, latency, and estimated USD cost to `data/runs/gateway_audit.jsonl`.
+
+2. **Context-Locked Multi-Turn Persona Chat**
+   Each synthetic persona maintains its evaluation context (e.g., *Red Color Shoe*) so follow-up questions like *"if we reduce price to INR 2500, how likely are you to buy?"* stay grounded in that persona's profile and prior SSR rating rather than resetting to zero.
+
+3. **Free-Tier Rate-Limit Resilience**
+   Configured `MAX_CONCURRENCY=1` and request pacing inside `src/persona_runner.py` to avoid Groq `429` rate-limit errors during multi-persona cohort runs.
+
+4. **Embedded Storage Over Heavy Infrastructure**
+   Used **DuckDB** locally so the entire studio runs with zero external database setup—just two terminal commands (`local_gateway.py` and `mcp_server.py`).
+
+---
+
+## Architecture
+
+```text
+┌──────────────────────────────────────────────┐
+│  GenZ Audience Studio UI                     │  HTML/CSS/JS
+│  [http://127.0.0.1:8000/](http://127.0.0.1:8000/)                      │  • Cohort filtering & concept upload
+└──────────────────────┬───────────────────────┘  • Live cost & cache badges
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│  FastMCP Server (mcp_server.py :8000)        │
+│  • /mcp    (Streamable HTTP MCP endpoint)    │
+│  • /health (Gateway & DB diagnostics)        │
+│  • src/persona_runner.py (pacing & batches)  │
+│  • src/ssr_scorer.py & validation_engine.py  │
+└──────────┬───────────────────────┬───────────┘
+           │                       │
+           ▼                       ▼
+┌──────────────────────┐ ┌─────────────────────────────────────────┐
+│  DuckDB              │ │  Local AI Gateway (local_gateway.py)    │
+│  data/runs/          │ │  [http://127.0.0.1:4000](http://127.0.0.1:4000)                  │
+│  studio.duckdb       │ │  • Pre-call PII block / redaction       │
+│  (users, tests,      │ │  • Exact-match local cache (~0.5 ms)    │
+│   runs, approvals)   │ │  • Automatic fallback chain             │
+└──────────────────────┘ │  • JSONL cost/latency audit log         │
+                         └────────────────────┬────────────────────┘
+                                              │
+                                              ▼
+                                 ┌─────────────────────────┐
+                                 │        Groq API         │
+                                 │  openai/gpt-oss-120b    │
+                                 │  openai/gpt-oss-20b     │
+                                 └─────────────────────────┘
+
+
 ## Screenshots & End-to-End Walkthrough
 
 ### 1. Sign-In & Initial Dashboard
@@ -28,7 +96,7 @@
 ### 4. Persona-Wise Responses & Live Follow-Up Chat
 | Persona-Wise Responses | Live Chat With a Persona |
 | :---: | :---: |
-| ![Persona Wise Responses](docs/screenshots/Persona%20wise%20responses.png) | ![Live Chat to Persona](docs/screenshots/live%20chat%20to%20persona.png) |
+| ![Persona Wise Responses](docs/screenshots/Persona%20wise%20responces.png) | ![Live Chat to Persona](docs/screenshots/live%20chat%20to%20persona.png) |
 
 ### 5. Review, Approve & Updated Dashboard
 | Review & Approve | Updated Dashboard |
