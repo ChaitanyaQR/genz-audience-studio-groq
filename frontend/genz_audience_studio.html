@@ -321,7 +321,7 @@
     <form id="login-form">
       <div class="field">
         <label for="login-email">Email</label>
-        <input id="login-email" type="email" value="maya@studio.demo" required>
+        <input id="login-email" type="email" value="chaitanya@studio.demo" required>
       </div>
       <div class="field">
         <label for="login-password">Password</label>
@@ -331,12 +331,12 @@
     </form>
     <div style="margin-top:16px;font-size:11.5px;color:#5A6B7F;text-align:center;font-weight:600;">Quick Dummy User Sign-In (password: demo123)</div>
     <div class="quick-users">
-      <button type="button" class="quick-btn" onclick="quickLogin('maya@studio.demo')">
-        <strong>Maya Patel</strong>
+      <button type="button" class="quick-btn" onclick="quickLogin('chaitanya@studio.demo')">
+        <strong>chaitanya Lotankar</strong>
         <span>Lead Researcher</span>
       </button>
-      <button type="button" class="quick-btn" onclick="quickLogin('rohan@studio.demo')">
-        <strong>Rohan Verma</strong>
+      <button type="button" class="quick-btn" onclick="quickLogin('niyati@studio.demo')">
+        <strong>Niyati Mahadik</strong>
         <span>Brand Strategist</span>
       </button>
     </div>
@@ -530,8 +530,8 @@
 // Bundled anonymous 20-persona fallback dataset (used ONLY in file:// Offline Demo)
 // =========================================================================
 const FALLBACK_USERS = [
-  { email: "maya@studio.demo", full_name: "Maya Patel", role: "Lead Researcher", pass: "demo123" },
-  { email: "rohan@studio.demo", full_name: "Rohan Verma", role: "Brand Strategist", pass: "demo123" }
+  { email: "chaitanya@studio.demo", full_name: "Chaitanya Lotankar", role: "Lead Researcher", pass: "demo123" },
+  { email: "niyati@studio.demo", full_name: "Niyati Mahadik", role: "Brand Strategist", pass: "demo123" }
 ];
 
 const FALLBACK_PERSONAS = [
@@ -648,7 +648,7 @@ function updateCostPill(audit) {
 function seedOfflineTests() {
   if (localStorage.getItem("gz_offline_tests_v1")) return;
   const t1 = buildOfflineTestObj(
-    "test_eco_tee_q4", "maya@studio.demo", "Gen Z Eco Apparel Drop — Q4 Concept Screen",
+    "test_eco_tee_q4", "chaitanya@studio.demo", "Gen Z Eco Apparel Drop — Q4 Concept Screen",
     "seed_demo", "Open", "Pending", "",
     FALLBACK_PERSONAS,
     [
@@ -662,7 +662,7 @@ function seedOfflineTests() {
     ]
   );
   const t2 = buildOfflineTestObj(
-    "test_coffee_rtd", "rohan@studio.demo", "Cold Brew RTD Packaging Refresh",
+    "test_coffee_rtd", "niyati@studio.demo", "Cold Brew RTD Packaging Refresh",
     "seed_demo", "Closed", "Accept", "Organic low-sugar led among digital-first segments. Run quick campus taste test next.",
     FALLBACK_PERSONAS.slice(0, 12),
     [

@@ -167,8 +167,8 @@ def _seed_defaults(conn: duckdb.DuckDBPyConnection) -> None:
         conn.executemany(
             "INSERT INTO users (email, full_name, role, password_hash) VALUES (?, ?, ?, ?)",
             [
-                ("maya@studio.demo", "Maya Patel", "Lead Researcher", _hash_password("demo123")),
-                ("rohan@studio.demo", "Rohan Verma", "Brand Strategist", _hash_password("demo123")),
+                ("chaitanya@studio.demo", "Chaitanya Lotankar", "Lead Researcher", _hash_password("demo123")),
+                ("niyati@studio.demo", "Niyati Mahadik", "Brand Strategist", _hash_password("demo123"))
             ],
         )
 
@@ -185,7 +185,7 @@ def _seed_defaults(conn: duckdb.DuckDBPyConnection) -> None:
     _seed_one_test(
         conn=conn,
         test_id="test_eco_tee_q4",
-        owner_email="maya@studio.demo",
+        owner_email="chaitanya@studio.demo",
         name="Gen Z Eco Apparel Drop — Q4 Concept Screen",
         status="Open",
         result="Pending",
@@ -207,7 +207,7 @@ def _seed_defaults(conn: duckdb.DuckDBPyConnection) -> None:
     _seed_one_test(
         conn=conn,
         test_id="test_coffee_rtd",
-        owner_email="rohan@studio.demo",
+        owner_email="niyati@studio.demo",
         name="Cold Brew RTD Packaging Refresh",
         status="Closed",
         result="Accept",
@@ -220,7 +220,7 @@ def _seed_defaults(conn: duckdb.DuckDBPyConnection) -> None:
             ("q1", "How appealing is this product concept overall?", "rating_scale", 1, 5),
             ("q2", "Would you pick this over your usual drink? Why or why not?", "open_text", None, None),
         ],
-        reviewer_email="rohan@studio.demo",
+        reviewer_email="niyati@studio.demo",
         reviewer_comment="Accepted for directional screening; organic low-sugar led among digital-first segments. Run quick campus taste check next.",
     )
 
