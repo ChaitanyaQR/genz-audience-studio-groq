@@ -1,0 +1,38 @@
+# Secrets
+.env
+*.env
+!.env.example
+
+# Python environments & cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Raw / private datasets (keep bundled synthetic samples trackable)
+data/personas/*.csv
+data/personas/*.xlsx
+!data/personas/dummy_merkury_genz_200.csv
+!data/personas/personas_20_sample.csv
+
+data/benchmarks/*.csv
+data/benchmarks/*.xlsx
+!data/benchmarks/sample_human_benchmark.csv
+
+# Uploaded concept images & runtime DB / audit logs
+data/concepts/*
+!data/concepts/.gitkeep
+data/runs/*
+!data/runs/.gitkeep
+
+# Local DB, logs, and runtime artifacts
+data/runs/*.duckdb
+data/runs/*.duckdb.wal
+data/runs/*.jsonl
+
+# OS / editor
+.vscode/
+.DS_Store
+Thumbs.db.env

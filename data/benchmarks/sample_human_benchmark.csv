@@ -1,0 +1,4 @@
+question_id,concept_id,segment_tag,human_avg_rating,p1,p2,p3,p4,p5,human_n,notes
+q1,c1,all_genz,3.60,0.08,0.14,0.22,0.36,0.20,250,Simulated sample human benchmark for offline testing
+q1,c2,all_genz,3.85,0.05,0.10,0.20,0.39,0.26,250,Simulated sample human benchmark for offline testing
+q1,c3,all_genz,2.55,0.24,0.29,0.24,0.16,0.07,250,Simulated sample human benchmark for offline testing

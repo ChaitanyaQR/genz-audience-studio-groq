@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenZ Audience Studio — Synthetic Audience Engine</title>
+<style>
+  :root {
+    --navy: #16324F;
+    --navy-dark: #0F2338;
+    --blue: #2E75B6;
+    --blue-light: #EAF2FA;
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --border: #D7E1EC;
+    --text: #1B2735;
+    --muted: #5A6B7F;
+    --green: #15803D;
+    --green-bg: #DCFCE7;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --red: #B91C1C;
+    --red-bg: #FEE2E2;
+    --purple: #6D28D9;
+    --purple-bg: #EDE9FE;
+    --shadow: 0 2px 10px rgba(15, 35, 56, 0.06);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 13.5px; }
+  .hidden { display: none !important; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid transparent; border-radius: 7px;
+    padding: 8px 14px; font-weight: 600; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #235E96; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-navy:hover:not(:disabled) { background: var(--navy-dark); }
+  .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+  .btn-outline:hover:not(:disabled) { background: var(--blue-light); border-color: var(--blue); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border-color: #FCA5A5; }
+  .btn-danger.active { background: var(--red); color: #fff; }
+  .btn-success { background: var(--green-bg); color: var(--green); border-color: #86EFAC; }
+  .btn-success.active { background: var(--green); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .badge-synthetic { background: var(--purple-bg); color: var(--purple); border: 1px solid #C4B5FD; }
+  .badge-open { background: var(--blue-light); color: var(--blue); }
+  .badge-closed { background: #E2E8F0; color: #334155; }
+  .badge-accept { background: var(--green-bg); color: var(--green); }
+  .badge-reject { background: var(--red-bg); color: var(--red); }
+  .badge-pending { background: var(--amber-bg); color: var(--amber); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-neutral { background: #E2E8F0; color: #334155; }
+
+  /* Navbar */
+  .topbar {
+    background: var(--navy); color: #fff;
+    padding: 12px 22px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #2E75B6, #38BDF8);
+    display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #fff;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand small { display: block; font-size: 11px; color: #BFD8F2; font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill-dark {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #E2EFFC;
+  }
+
+  /* Layout Container */
+  .container { max-width: 1280px; margin: 20px auto; padding: 0 18px 60px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+  }
+
+  /* Login Page */
+  .login-wrap {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: linear-gradient(135deg, #16324F 0%, #1F4E79 55%, #2E75B6 100%);
+  }
+  .login-card {
+    width: 100%; max-width: 440px; background: #fff; border-radius: 14px;
+    padding: 30px; box-shadow: 0 16px 40px rgba(10,25,41,0.3);
+  }
+  .login-title { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+  .login-sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-weight: 600; font-size: 12.5px; color: var(--navy); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 7px; background: #fff; color: var(--text);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,117,182,0.14);
+  }
+  .quick-users { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .quick-btn {
+    border: 1px solid var(--border); background: #F8FAFC; border-radius: 8px;
+    padding: 10px; cursor: pointer; text-align: left;
+  }
+  .quick-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+  .quick-btn strong { display: block; color: var(--navy); font-size: 13px; }
+  .quick-btn span { color: var(--muted); font-size: 11.5px; }
+  .alert { padding: 9px 12px; border-radius: 7px; font-size: 12.5px; margin-bottom: 12px; }
+  .alert-error { background: var(--red-bg); color: var(--red); border: 1px solid #FCA5A5; }
+  .alert-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #FCD34D; }
+  .alert-info { background: var(--blue-light); color: var(--navy); border: 1px solid #BFDBFE; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow); }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-value { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Table */
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar input, .toolbar select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+  .toolbar input { flex: 1; min-width: 220px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #E8EEF5; font-size: 13px; }
+  th { background: #F1F5F9; color: var(--navy); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  tr:hover td { background: #F8FBFF; }
+
+  /* Floating Add Button */
+  .fab {
+    position: fixed; right: 24px; bottom: 24px; z-index: 35;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--blue); color: #fff; border: none;
+    font-size: 28px; font-weight: 400; line-height: 1;
+    cursor: pointer; box-shadow: 0 8px 20px rgba(22,50,79,0.28);
+  }
+  .fab:hover { background: var(--navy); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 35, 56, 0.58);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; z-index: 60;
+  }
+  .modal {
+    width: 100%; max-width: 1160px; max-height: 92vh;
+    background: #fff; border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    background: var(--navy); color: #fff; padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h2 { font-size: 16.5px; font-weight: 800; }
+  .modal-body {
+    display: grid; grid-template-columns: 310px 1fr;
+    overflow: hidden; flex: 1; min-height: 0;
+  }
+  .filter-pane {
+    background: #F4F7FB; border-right: 1px solid var(--border);
+    padding: 16px; overflow-y: auto;
+  }
+  .form-pane { padding: 18px 20px; overflow-y: auto; }
+  .modal-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border); background: #F8FAFC;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .f-group { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #E2E8F0; }
+  .f-group-title { font-size: 11.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.3px; }
+  .chk-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin-bottom: 3px; cursor: pointer; }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .p-chip {
+    background: #fff; border: 1px solid var(--border); color: var(--navy);
+    border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 700;
+  }
+  .concept-card {
+    border: 1px solid var(--border); border-radius: 9px; padding: 12px;
+    background: #FAFBFD; margin-bottom: 10px;
+  }
+  .concept-card-grid { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: start; }
+  .img-drop {
+    width: 160px; height: 110px; border: 1.5px dashed #93B4D8;
+    border-radius: 8px; background: #EFF6FC; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; font-size: 11px; color: var(--navy); position: relative;
+  }
+  .img-drop img { width: 100%; height: 100%; object-fit: cover; }
+  .q-row {
+    display: grid; grid-template-columns: 1fr 145px 34px; gap: 8px;
+    align-items: center; margin-bottom: 8px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 6px; border-bottom: 2px solid var(--border);
+    margin: 14px 0 16px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: none; background: transparent; padding: 10px 16px;
+    font-weight: 700; color: var(--muted); cursor: pointer;
+    border-bottom: 3px solid transparent; margin-bottom: -2px;
+  }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--blue); }
+
+  /* Charts & Bars */
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .bar-track { height: 18px; background: #E7EEF6; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--blue); transition: width .25s ease; }
+  .bar-fill.winner { background: var(--green); }
+  .bar-fill.zero { background: var(--amber); }
+  .pmf-row { display: grid; grid-template-columns: 44px 1fr 54px; gap: 8px; align-items: center; margin-bottom: 5px; font-size: 12px; }
+  .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 13px; margin-bottom: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .theme-pill {
+    display: inline-block; background: var(--blue-light); color: var(--navy);
+    border: 1px solid #C9DDF2; padding: 3px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin: 0 6px 6px 0;
+  }
+  .quote-card {
+    background: #F8FAFC; border-left: 3px solid var(--blue);
+    border-radius: 6px; padding: 9px 12px; margin-bottom: 8px; font-size: 12.8px;
+  }
+  .concept-hero {
+    display: grid; grid-template-columns: 220px 1fr auto; gap: 16px;
+    align-items: center; margin-bottom: 16px;
+  }
+  .concept-hero img { width: 220px; height: 132px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+  /* Drift / Validation Panel */
+  .drift-box {
+    margin-top: 12px; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; background: #F8FAFC;
+  }
+  .drift-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; }
+
+  /* Review Card */
+  .review-card { margin-top: 18px; border-left: 4px solid var(--navy); }
+
+  /* Page 3 Persona-Wise & Chat */
+  .p3-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  .persona-list { max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+  .p-item {
+    border: 1px solid var(--border); background: #fff; border-radius: 8px;
+    padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .p-item:hover { background: var(--blue-light); }
+  .p-item.active { border-color: var(--blue); background: var(--blue-light); box-shadow: inset 3px 0 0 var(--blue); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: var(--navy); color: #fff; display: grid; place-items: center;
+    font-weight: 800; font-size: 11.5px;
+  }
+  .grain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .grain-box {
+    background: #F4F7FB; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; font-size: 12px;
+  }
+  .grain-box h4 { font-size: 11px; text-transform: uppercase; color: var(--navy); letter-spacing: 0.3px; margin-bottom: 5px; }
+  .chat-box { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; margin-top: 14px; }
+  .chat-head { background: var(--navy); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+  .chat-log { max-height: 280px; overflow-y: auto; padding: 12px; background: #F8FAFC; display: flex; flex-direction: column; gap: 8px; }
+  .bubble { max-width: 82%; padding: 8px 12px; border-radius: 10px; font-size: 13px; }
+  .bubble.user { align-self: flex-end; background: var(--blue); color: #fff; }
+  .bubble.assistant { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .chat-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #fff; border-top: 1px solid #E5ECF3; }
+  .chat-chip {
+    background: #EFF6FC; border: 1px solid #C9DDF2; color: var(--navy);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .chat-input-row { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid var(--border); }
+  .chat-input-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .modal-body, .p3-grid, .concept-hero, .grain-grid, .concept-card-grid { grid-template-columns: 1fr; }
+    .img-drop, .concept-hero img { width: 100%; height: 150px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 0: LOGIN ==================== -->
+<div id="view-login" class="login-wrap">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div class="brand-mark">GZ</div>
+      <div>
+        <div class="login-title" style="margin:0;font-size:19px;">GenZ Audience Studio</div>
+        <div style="font-size:11.5px;color:#5A6B7F;font-weight:600;">FastMCP · LiteLLM Gateway · Groq API</div>
+      </div>
+    </div>
+    <div id="login-mode-banner" class="alert alert-info">Checking backend connection...</div>
+    <div id="login-error" class="alert alert-error hidden"></div>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" value="maya@studio.demo" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" value="demo123" required>
+      </div>
+      <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;padding:10px;">Sign In</button>
+    </form>
+    <div style="margin-top:16px;font-size:11.5px;color:#5A6B7F;text-align:center;font-weight:600;">Quick Dummy User Sign-In (password: demo123)</div>
+    <div class="quick-users">
+      <button type="button" class="quick-btn" onclick="quickLogin('maya@studio.demo')">
+        <strong>Maya Patel</strong>
+        <span>Lead Researcher</span>
+      </button>
+      <button type="button" class="quick-btn" onclick="quickLogin('rohan@studio.demo')">
+        <strong>Rohan Verma</strong>
+        <span>Brand Strategist</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL (PAGES 1-3) ==================== -->
+<div id="app-shell" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GZ</div>
+      <div>
+        <h1>GenZ Audience Studio</h1>
+        <small>Anonymous Cohort: Persona 1–200 (200-row CSV when live) &bull; Directional Synthetic Research</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="mode-pill" class="pill-dark">Mode</span>
+      <span id="cost-pill" class="pill-dark">Gateway: $0.0000</span>
+      <span id="user-pill" class="pill-dark">User</span>
+      <button type="button" id="btn-top-new" class="btn btn-primary btn-sm" onclick="openNewTestModal()">+ New Concept Test</button>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#fff;background:transparent;border-color:rgba(255,255,255,0.35);" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: DASHBOARD -->
+  <main id="view-dashboard" class="container">
+    <div id="dash-kpis" class="kpi-grid"></div>
+    <div class="card">
+      <div class="toolbar">
+        <input id="dash-search" type="text" placeholder="Search concept tests..." oninput="renderDashboard()">
+        <select id="dash-status" onchange="renderDashboard()">
+          <option value="all">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select id="dash-result" onchange="renderDashboard()">
+          <option value="all">All Results</option>
+          <option value="Accept">Accept</option>
+          <option value="Reject">Reject</option>
+          <option value="Pending">Pending</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="openNewTestModal()">+ New Concept Test</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Concept Test</th>
+              <th>Source</th>
+              <th>Concepts</th>
+              <th>Personas</th>
+              <th>Status</th>
+              <th>Result</th>
+              <th>Est. Cost</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dash-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <button type="button" class="fab" title="New Concept Test" onclick="openNewTestModal()">+</button>
+  </main>
+
+  <!-- PAGE 2: TABBED RESULTS -->
+  <main id="view-results" class="container hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="goDashboard()">&larr; Dashboard</button>
+        <h2 id="res-title" style="font-size:20px;color:#16324F;"></h2>
+      </div>
+      <div id="res-badges" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:10px;">
+      <strong>Synthetic Research Notice:</strong> All ratings and quotes below are generated by AI simulating anonymous profiles (<strong>Persona 1–200</strong>). Treat results as directional screening only and complete Researcher Sign-Off below (or run a real Gen Z panel when flagged Amber/Red).
+    </div>
+    <div id="res-tabs" class="tabs"></div>
+    <div id="res-tab-content"></div>
+
+    <!-- Researcher Review & Sign-Off -->
+    <div class="card review-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 style="font-size:16px;color:#16324F;">Researcher Review &amp; Sign-Off</h3>
+        <span id="review-current-badge" class="badge badge-pending">Pending Review</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <button type="button" id="btn-pick-accept" class="btn btn-success" onclick="pickReviewDecision('accept')">Accept Concept Test</button>
+        <button type="button" id="btn-pick-reject" class="btn btn-danger" onclick="pickReviewDecision('reject')">Reject Concept Test</button>
+      </div>
+      <div class="field">
+        <label for="review-comment">Reviewer Comment (required)</label>
+        <textarea id="review-comment" rows="3" placeholder="Summarize decision rationale, divergence observations, or whether a real Gen Z follow-up study is needed..."></textarea>
+      </div>
+      <div id="review-feedback" class="alert alert-info hidden"></div>
+      <button type="button" class="btn btn-navy" onclick="saveReviewDecision()">Save Decision &amp; Close Test</button>
+    </div>
+  </main>
+
+  <!-- PAGE 3: PERSONA-WISE ANSWERS & LIVE CHAT -->
+  <main id="view-personas" class="container hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="backToResults()">&larr; Back to Results</button>
+        <h2 style="font-size:19px;color:#16324F;">Persona-Wise Answers &amp; Live Chat</h2>
+        <span class="badge badge-synthetic">SYNTHETIC</span>
+      </div>
+      <div id="p3-concept-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="p3-grid">
+      <div class="card" style="padding:14px;">
+        <div class="field" style="margin-bottom:8px;">
+          <input id="p3-search" type="text" placeholder="Search Persona 1..200 or segment..." oninput="renderPersonaList()">
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" id="p3-sent-all" onclick="setP3Sent('all')">All</button>
+          <button type="button" class="btn btn-sm btn-outline" id="p3-sent-positive" onclick="setP3Sent('positive')">Positive</button>
+          <button type="button" class="btn btn-sm btn-outline" id="p3-sent-neutral" onclick="setP3Sent('neutral')">Neutral</button>
+          <button type="button" class="btn btn-sm btn-outline" id="p3-sent-negative" onclick="setP3Sent('negative')">Negative</button>
+        </div>
+        <div id="p3-list" class="persona-list"></div>
+      </div>
+
+      <div id="p3-detail"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== MODAL: NEW CONCEPT TEST ==================== -->
+<div id="modal-new" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>New Concept Test &mdash; Target Cohort, Concepts &amp; Questions</h2>
+      <button type="button" class="btn btn-sm btn-outline" style="color:#fff;background:transparent;border-color:rgba(255,255,255,0.4);" onclick="closeNewTestModal()">&times; Close</button>
+    </div>
+    <div class="modal-body">
+      <aside class="filter-pane">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:#16324F;font-size:13.5px;">Target Base Filters</strong>
+          <button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px;font-size:11px;" onclick="resetCohortFilters()">Reset</button>
+        </div>
+        <div id="filter-match-count" style="font-weight:800;color:#2E75B6;margin-bottom:6px;">20 / 20 personas selected</div>
+        <div id="filter-chips" class="chip-wrap" style="margin-bottom:12px;"></div>
+        <div id="dynamic-filters"></div>
+      </aside>
+
+      <section class="form-pane">
+        <div id="modal-error" class="alert alert-error hidden"></div>
+        <div class="field">
+          <label for="nt-name">Concept Test Name *</label>
+          <input id="nt-name" type="text" placeholder="e.g., Fall Activewear Line — Gen Z Concept Screen">
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
+          <strong style="color:#16324F;font-size:14px;">Concepts (1 to 3 — image upload mandatory)</strong>
+          <button type="button" id="btn-add-concept" class="btn btn-outline btn-sm" onclick="addConceptCard()">+ Add Concept</button>
+        </div>
+        <div id="modal-concepts"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#16324F;font-size:14px;">Questions (Rating Scale &amp; Open Text only)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              Upload PDF / DOCX / TXT
+              <input id="q-file-input" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" onchange="handleQuestionUpload(this)">
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addQuestionRow('rating_scale')">+ Rating Scale</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addQuestionRow('open_text')">+ Open Text</button>
+          </div>
+        </div>
+        <div id="modal-questions"></div>
+      </section>
+    </div>
+    <div class="modal-foot">
+      <label class="chk-row" style="margin:0;font-weight:600;color:#16324F;">
+        <input id="nt-demo-mode" type="checkbox">
+        Demo simulation mode (skip live Groq API call — free local run)
+      </label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="run-status-msg" style="font-size:12.5px;color:#5A6B7F;"></span>
+        <button type="button" class="btn btn-outline" onclick="closeNewTestModal()">Cancel</button>
+        <button type="button" id="btn-generate" class="btn btn-primary" onclick="submitNewConceptTest()">Generate Responses</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// Bundled anonymous 20-persona fallback dataset (used ONLY in file:// Offline Demo)
+// =========================================================================
+const FALLBACK_USERS = [
+  { email: "maya@studio.demo", full_name: "Maya Patel", role: "Lead Researcher", pass: "demo123" },
+  { email: "rohan@studio.demo", full_name: "Rohan Verma", role: "Brand Strategist", pass: "demo123" }
+];
+
+const FALLBACK_PERSONAS = [
+  [1,"quality_upscale_genz",24,"Female","Single","Bachelor Degree",7,5,7,"Homeowner (Household)",17,"Affluent / Higher (13-19)",["Dept/Upscale","Mass/Big-Box"],68,5.8,4.9],
+  [2,"quality_upscale_genz",26,"Male","Single","Graduate Degree",6,4,6,"Homeowner (Household)",19,"Affluent / Higher (13-19)",["Dept/Upscale","Home/Craft"],79,6.0,4.5],
+  [3,"quality_upscale_genz",22,"Female","Single","Bachelor Degree",7,6,8,"Homeowner (Household)",15,"Affluent / Higher (13-19)",["Dept/Upscale","Off-Price Apparel"],61,5.6,5.2],
+  [4,"quality_upscale_genz",27,"Male","Married","Bachelor Degree",6,5,6,"Homeowner (Household)",14,"Affluent / Higher (13-19)",["Dept/Upscale","Home/Craft"],55,5.5,4.8],
+  [5,"quality_upscale_genz",21,"Female","Single","Some College",6,4,7,"Homeowner (Household)",16,"Affluent / Higher (13-19)",["Dept/Upscale","Mass/Big-Box"],64,5.4,4.4],
+  [6,"value_budget_genz",19,"Male","Single","High School",4,3,5,"Renter (Household)",4,"Value / Lower (0-6)",["Dollar/Value","Off-Price Apparel"],14,3.8,3.4],
+  [7,"value_budget_genz",22,"Female","Single","Some College",5,4,6,"Renter (Household)",7,"Mid / Moderate (7-12)",["Off-Price Apparel","Dollar/Value"],21,4.1,4.0],
+  [8,"value_budget_genz",20,"Male","Single","Some College",3,2,4,"Renter (Household)",3,"Value / Lower (0-6)",["Dollar/Value","Pharmacy/Convenience"],11,3.5,3.1],
+  [9,"value_budget_genz",23,"Female","Married","Associate Degree",5,3,5,"Renter (Household)",8,"Mid / Moderate (7-12)",["Mass/Big-Box","Off-Price Apparel"],24,4.2,3.7],
+  [10,"value_budget_genz",24,"Non-Binary/Other","Single","Some College",4,5,6,"Renter (Household)",6,"Value / Lower (0-6)",["Off-Price Apparel","Dollar/Value"],19,4.0,4.5],
+  [11,"digital_social_genz",21,"Female","Single","Some College",5,7,9,"Renter (Household)",10,"Mid / Moderate (7-12)",["Mass/Big-Box","Off-Price Apparel"],42,4.9,5.9],
+  [12,"digital_social_genz",23,"Male","Single","Bachelor Degree",6,6,9,"Renter (Household)",12,"Mid / Moderate (7-12)",["Mass/Big-Box","Pharmacy/Convenience"],48,5.1,5.6],
+  [13,"digital_social_genz",20,"Female","Single","Some College",5,7,8,"Homeowner (Household)",11,"Mid / Moderate (7-12)",["Off-Price Apparel","Mass/Big-Box"],39,4.7,5.8],
+  [14,"digital_social_genz",25,"Non-Binary/Other","Single","Bachelor Degree",6,7,9,"Renter (Household)",12,"Mid / Moderate (7-12)",["Mass/Big-Box","Dept/Upscale"],53,5.2,6.1],
+  [15,"digital_social_genz",19,"Male","Single","High School",4,6,8,"Renter (Household)",9,"Mid / Moderate (7-12)",["Mass/Big-Box","Dollar/Value"],31,4.4,5.4],
+  [16,"traditional_offline_genz",26,"Male","Married","High School",5,3,2,"Homeowner (Household)",11,"Mid / Moderate (7-12)",["Home/Craft","Mass/Big-Box"],22,4.5,3.2],
+  [17,"traditional_offline_genz",25,"Female","Married","Associate Degree",5,3,3,"Homeowner (Household)",9,"Mid / Moderate (7-12)",["Home/Craft","Pharmacy/Convenience"],26,4.6,3.5],
+  [18,"traditional_offline_genz",18,"Male","Single","High School",3,2,2,"Renter (Household)",5,"Value / Lower (0-6)",["Dollar/Value","Mass/Big-Box"],13,3.7,2.9],
+  [19,"traditional_offline_genz",24,"Female","Single","High School",4,3,3,"Renter (Household)",7,"Mid / Moderate (7-12)",["Pharmacy/Convenience","Dollar/Value"],18,4.0,3.4],
+  [20,"traditional_offline_genz",27,"Male","Married","Associate Degree",5,4,3,"Homeowner (Household)",10,"Mid / Moderate (7-12)",["Home/Craft","Mass/Big-Box"],29,4.7,3.9]
+].map(r => ({
+  persona_id: r[0], display_label: "Persona " + r[0], avatar_code: "P" + r[0],
+  segment_tag: r[1],
+  individual_attributes: {
+    age: r[2], gender: r[3], marital_status: r[4], education_level: r[5],
+    product_quality_score_1_7: r[6], social_awareness_score_1_7: r[7], online_buyer_passion_0_9: r[8]
+  },
+  household_context: {
+    home_ownership_status: r[9], wealth_ranking_index_0_19: r[10], wealth_tier: r[11], top_retailer_tiers: r[12]
+  },
+  neighborhood_context: {
+    upscale_living_pct_0_100: r[13], avg_quality_score_1_7: r[14], avg_social_awareness_1_7: r[15]
+  }
+}));
+
+// Global app state
+const STATE = {
+  liveBackend: false,
+  gatewayReachable: false,
+  user: null,
+  personas: [],
+  filterOpts: null,
+  tests: [],
+  currentTest: null,
+  activeTab: "overall",
+  reviewChoice: null,
+  p3ConceptId: null,
+  p3PersonaId: null,
+  p3SentFilter: "all",
+  chatCache: {},
+  modalFilters: { min_age: 18, max_age: 27, gender: [], marital_status: [], education_level: [], segment_tag: [], home_ownership_status: [], wealth_tier: [] },
+  modalConcepts: [],
+  modalQuestions: []
+};
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function makeMockSvgDataUri(title, subtitle, c1, c2) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">`
+    + `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
+    + `<stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>`
+    + `<rect width="600" height="360" rx="18" fill="url(#g)"/>`
+    + `<rect x="34" y="38" width="532" height="284" rx="14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.38)"/>`
+    + `<text x="60" y="100" font-family="Arial,sans-serif" font-size="16" fill="#E0F2FE" font-weight="bold">SAMPLE CONCEPT MOCKUP</text>`
+    + `<text x="60" y="168" font-family="Arial,sans-serif" font-size="34" fill="#FFFFFF" font-weight="bold">${esc(title)}</text>`
+    + `<text x="60" y="218" font-family="Arial,sans-serif" font-size="18" fill="#F1F5F9">${esc(subtitle)}</text>`
+    + `<rect x="60" y="256" width="148" height="34" rx="17" fill="#FFFFFF"/>`
+    + `<text x="134" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="${c1}" font-weight="bold">GEN Z STUDY</text>`
+    + `</svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+// =========================================================================
+// Initialization & Offline/Live Detection
+// =========================================================================
+async function init() {
+  const banner = document.getElementById("login-mode-banner");
+  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+    try {
+      const resp = await fetch("/health");
+      if (resp.ok) {
+        const data = await resp.json();
+        STATE.liveBackend = true;
+        STATE.gatewayReachable = !!data.gateway_reachable;
+        banner.className = "alert alert-info";
+        banner.innerHTML = data.gateway_reachable
+          ? "<strong>Live FastMCP + LiteLLM Gateway Connected.</strong> Groq API ready via port 4000."
+          : "<strong>FastMCP Connected (port 8000).</strong> LiteLLM Gateway (port 4000) not reachable yet &mdash; you can still run tests in Demo Simulation Mode.";
+        updateCostPill(data.audit);
+        return;
+      }
+    } catch (e) {}
+  }
+  STATE.liveBackend = false;
+  STATE.gatewayReachable = false;
+  banner.className = "alert alert-warn";
+  banner.innerHTML = "<strong>Offline Demo Mode (file://).</strong> Start <code>python mcp_server.py</code> for live FastMCP + DuckDB + Azure OpenAI.";
+  seedOfflineTests();
+}
+
+function updateCostPill(audit) {
+  const el = document.getElementById("cost-pill");
+  if (!audit) { el.textContent = "Gateway: offline"; return; }
+  el.textContent = `Gateway: $${Number(audit.total_cost_usd || 0).toFixed(4)} (${audit.cache_hits || 0} cache)`;
+}
+
+function seedOfflineTests() {
+  if (localStorage.getItem("gz_offline_tests_v1")) return;
+  const t1 = buildOfflineTestObj(
+    "test_eco_tee_q4", "maya@studio.demo", "Gen Z Eco Apparel Drop — Q4 Concept Screen",
+    "seed_demo", "Open", "Pending", "",
+    FALLBACK_PERSONAS,
+    [
+      { concept_id: "c1", name: "Recycled Cotton Graphic Tee ($28)", description: "100% recycled cotton, online-only limited drop.", image_ref: makeMockSvgDataUri("Eco Graphic Tee", "$28 · Recycled Cotton · Online", "#1E3A5F", "#2E75B6"), image_detail: "low" },
+      { concept_id: "c2", name: "Value 2-Pack Essential Tee ($24)", description: "Everyday stretch-cotton basics bundle for budget value.", image_ref: makeMockSvgDataUri("Value 2-Pack Tee", "$24 · Everyday Essentials", "#14532D", "#0F766E"), image_detail: "low" },
+      { concept_id: "c3", name: "Artisan Heavyweight Hoodie ($95)", description: "Small-batch luxury heavyweight collector streetwear.", image_ref: makeMockSvgDataUri("Artisan Hoodie", "$95 · Collector Edition", "#4C1D95", "#6D28D9"), image_detail: "low" }
+    ],
+    [
+      { question_id: "q1", text: "How likely are you to consider buying this concept?", question_type: "rating_scale", scale_min: 1, scale_max: 5 },
+      { question_id: "q2", text: "What feels most appealing or off-putting about this concept?", question_type: "open_text" }
+    ]
+  );
+  const t2 = buildOfflineTestObj(
+    "test_coffee_rtd", "rohan@studio.demo", "Cold Brew RTD Packaging Refresh",
+    "seed_demo", "Closed", "Accept", "Organic low-sugar led among digital-first segments. Run quick campus taste test next.",
+    FALLBACK_PERSONAS.slice(0, 12),
+    [
+      { concept_id: "c1", name: "Organic Low-Sugar Can ($3.99)", description: "Clean-label organic cold brew in recyclable matte can.", image_ref: makeMockSvgDataUri("Organic Cold Brew", "$3.99 · Low Sugar · Matte Can", "#0F766E", "#0284C7"), image_detail: "low" },
+      { concept_id: "c2", name: "Energy Coffee Value Pack ($2.49)", description: "Affordable 4-pack blend for campus and study.", image_ref: makeMockSvgDataUri("Study Fuel 4-Pack", "$2.49/can · Value Energy", "#7C2D12", "#D97706"), image_detail: "low" }
+    ],
+    [
+      { question_id: "q1", text: "How appealing is this product concept overall?", question_type: "rating_scale", scale_min: 1, scale_max: 5 },
+      { question_id: "q2", text: "Would you pick this over your usual drink?", question_type: "open_text" }
+    ]
+  );
+  localStorage.setItem("gz_offline_tests_v1", JSON.stringify([t1, t2]));
+}
+
+function getOfflineTests() {
+  try { return JSON.parse(localStorage.getItem("gz_offline_tests_v1") || "[]"); }
+  catch (e) { return []; }
+}
+function saveOfflineTests(arr) {
+  localStorage.setItem("gz_offline_tests_v1", JSON.stringify(arr));
+}
+
+// =========================================================================
+// Offline Deterministic Scorer & Test Builder (mirrors Python backend)
+// =========================================================================
+function buildOfflineReaction(p, c, q) {
+  const ind = p.individual_attributes, hh = p.household_context;
+  const desc = (c.name + " " + c.description).toLowerCase();
+  const tiers = (hh.top_retailer_tiers || []).join(", ") || "everyday retail";
+  let score = 3.0;
+  const notes = [];
+  if (/eco|recycl|organic|sustain|clean/.test(desc)) {
+    if (ind.social_awareness_score_1_7 >= 5) { score += 0.9; notes.push("The sustainability angle feels authentic and aligns with my values."); }
+    else { score += 0.1; notes.push("Eco claims are nice, though I care more about everyday price."); }
+  }
+  if (/luxury|premium|artisan|collector|\$95|\$99|\$120/.test(desc)) {
+    if (hh.wealth_ranking_index_0_19 >= 13 && ind.product_quality_score_1_7 >= 5) { score += 0.8; notes.push("I appreciate the quality build and my household shops higher-tier stores."); }
+    else { score -= 1.0; notes.push("It sounds overpriced for my budget—I usually skip luxury drops."); }
+  }
+  if (/bundle|value|deal|affordable|\$24|\$2\.49/.test(desc)) {
+    if (hh.wealth_ranking_index_0_19 <= 12) { score += 0.9; notes.push("The price-to-value framing feels fair and practical."); }
+    else { score -= 0.1; notes.push("Good price, though I worry cheaper pricing might hurt quality."); }
+  }
+  if (/online|drop|digital|app|smart/.test(desc)) {
+    if (ind.online_buyer_passion_0_9 >= 7) { score += 0.5; notes.push("Ordering online feels easy and matches how I discover brands."); }
+    else { score -= 0.6; notes.push("I am skeptical of online-only offers—I prefer seeing products in person."); }
+  }
+  if (!notes.length) notes.push(`"${c.name}" looks decent, though I would compare alternatives at ${tiers} first.`);
+  score = Math.max(1.1, Math.min(4.9, Math.round(score * 10) / 10));
+  const sentiment = score >= 3.5 ? "positive" : (score <= 2.6 ? "negative" : "neutral");
+  const bins = [1, 2, 3, 4, 5].map(b => Math.exp(-0.5 * Math.pow((b - score) / 0.85, 2)));
+  const bsum = bins.reduce((a, b) => a + b, 0);
+  const pmf = bins.map(v => Math.round((v / bsum) * 1000) / 1000);
+  const text = `As a ${ind.age}-year-old in ${p.segment_tag.replace(/_/g, " ")} (household profile: ${tiers}): ${notes.join(" ")}`;
+  return { text, rating: score, pmf, sentiment };
+}
+
+function buildOfflineTestObj(test_id, owner_email, name, source_mode, status, result, comment, personas, concepts, questions) {
+  const responses = [];
+  concepts.forEach(c => {
+    personas.forEach(p => {
+      questions.forEach(q => {
+        const r = buildOfflineReaction(p, c, q);
+        responses.push({
+          concept_id: c.concept_id, persona_id: p.persona_id, display_label: p.display_label,
+          question_id: q.question_id, question_text: q.text, question_type: q.question_type,
+          response_text: r.text,
+          ssr_expected_rating: q.question_type === "rating_scale" ? r.rating : null,
+          ssr_pmf: q.question_type === "rating_scale" ? r.pmf : null,
+          sentiment: q.question_type === "open_text" ? r.sentiment : null,
+          is_synthetic: true,
+          review_status: result === "Accept" ? "accepted" : (result === "Reject" ? "rejected" : "pending_researcher_review")
+        });
+      });
+    });
+  });
+
+  const stop = new Set(["the","and","for","that","this","with","would","from","about","like","just","year","household","profile","segment","feels","though","more","care","usually"]);
+  const conceptTabs = concepts.map(c => {
+    const cr = responses.filter(x => x.concept_id === c.concept_id);
+    const st = { positive: 0, neutral: 0, negative: 0 };
+    const qSums = questions.map(q => {
+      const qr = cr.filter(x => x.question_id === q.question_id);
+      if (q.question_type === "rating_scale") {
+        const avg = qr.reduce((a, b) => a + b.ssr_expected_rating, 0) / Math.max(1, qr.length);
+        const hist = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
+        qr.forEach(x => { const b = String(Math.max(1, Math.min(5, Math.round(x.ssr_expected_rating)))); hist[b]++; });
+        const avg_pmf = [0,1,2,3,4].map(i => Math.round((qr.reduce((a, b) => a + b.ssr_pmf[i], 0) / Math.max(1, qr.length)) * 1000) / 1000);
+        return {
+          question_id: q.question_id, text: q.text, question_type: "rating_scale",
+          avg_rating: Math.round(avg * 100) / 100, rating_histogram: hist, avg_pmf,
+          sample_quotes: qr.slice(0, 3).map(x => ({ display_label: x.display_label, persona_id: x.persona_id, text: x.response_text, rating: x.ssr_expected_rating }))
+        };
+      }
+      const sc = { positive: 0, neutral: 0, negative: 0 };
+      const freq = {};
+      qr.forEach(x => {
+        sc[x.sentiment]++; st[x.sentiment]++;
+        (x.response_text.toLowerCase().match(/[a-z]{4,}/g) || []).forEach(w => { if (!stop.has(w)) freq[w] = (freq[w] || 0) + 1; });
+      });
+      const themes = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([theme, count]) => ({ theme, count }));
+      return {
+        question_id: q.question_id, text: q.text, question_type: "open_text",
+        sentiment_counts: sc, themes,
+        sample_quotes: qr.slice(0, 4).map(x => ({ display_label: x.display_label, persona_id: x.persona_id, text: x.response_text, sentiment: x.sentiment }))
+      };
+    });
+    const rQs = qSums.filter(x => x.question_type === "rating_scale");
+    return {
+      ...c,
+      avg_overall_rating: rQs.length ? Math.round((rQs.reduce((a, b) => a + b.avg_rating, 0) / rQs.length) * 100) / 100 : null,
+      sentiment_totals: st, response_count: cr.length, questions: qSums
+    };
+  });
+
+  const overall = questions.map(q => {
+    if (q.question_type === "rating_scale") {
+      const comps = conceptTabs.map(ct => {
+        const qs = ct.questions.find(x => x.question_id === q.question_id);
+        return { concept_id: ct.concept_id, concept_name: ct.name, avg_rating: qs.avg_rating, rating_histogram: qs.rating_histogram };
+      });
+      const w = comps.reduce((a, b) => (b.avg_rating > a.avg_rating ? b : a), comps[0]);
+      const zeros = comps.reduce((acc, c) => acc + Object.values(c.rating_histogram).filter(v => v === 0).length, 0);
+      const moe = Math.round(1.96 * Math.sqrt(0.25 / Math.max(1, personas.length)) * 1000) / 10;
+      return {
+        question_id: q.question_id, text: q.text, question_type: "rating_scale",
+        winner_concept_id: w.concept_id, winner_concept_name: w.concept_name, winner_score: w.avg_rating,
+        comparisons: comps,
+        validation: {
+          benchmark_matched: false, mae_rating: null, mae_pct_points: null, spearman_rho: null,
+          zero_selection_bins: zeros, sample_size: personas.length, margin_of_error_pp: moe,
+          escalation_status: "amber",
+          escalation_reason: `Offline demo mode (N=${personas.length}, ±${moe} pp 95% MoE). Start FastMCP for human-benchmark CSV drift checks.`
+        }
+      };
+    }
+    const comps = conceptTabs.map(ct => {
+      const qs = ct.questions.find(x => x.question_id === q.question_id);
+      const tot = Math.max(1, qs.sentiment_counts.positive + qs.sentiment_counts.neutral + qs.sentiment_counts.negative);
+      return {
+        concept_id: ct.concept_id, concept_name: ct.name,
+        positive_pct: Math.round((qs.sentiment_counts.positive / tot) * 1000) / 10,
+        neutral_pct: Math.round((qs.sentiment_counts.neutral / tot) * 1000) / 10,
+        negative_pct: Math.round((qs.sentiment_counts.negative / tot) * 1000) / 10
+      };
+    });
+    const w = comps.reduce((a, b) => (b.positive_pct > a.positive_pct ? b : a), comps[0]);
+    return {
+      question_id: q.question_id, text: q.text, question_type: "open_text",
+      winner_concept_id: w.concept_id, winner_concept_name: w.concept_name, winner_score: w.positive_pct,
+      comparisons: comps
+    };
+  });
+
+  return {
+    test_id, owner_email, name, status, result, source_mode, is_synthetic: true,
+    persona_ids: personas.map(p => p.persona_id),
+    concept_count: concepts.length, persona_count: personas.length, total_cost_usd: 0,
+    reviewer_comment: comment, run_meta: { total_cost_usd: 0, mode: source_mode },
+    overall, concepts: conceptTabs, questions, responses
+  };
+}
+
+// =========================================================================
+// Login & Navigation
+// =========================================================================
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  await doLogin(email, password);
+});
+
+async function quickLogin(email) {
+  document.getElementById("login-email").value = email;
+  document.getElementById("login-password").value = "demo123";
+  await doLogin(email, "demo123");
+}
+
+async function doLogin(email, password) {
+  const errEl = document.getElementById("login-error");
+  errEl.classList.add("hidden");
+  if (STATE.liveBackend) {
+    try {
+      const resp = await fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { errEl.textContent = data.error || "Login failed."; errEl.classList.remove("hidden"); return; }
+      STATE.user = data.user;
+    } catch (err) {
+      errEl.textContent = "Server error: " + err.message; errEl.classList.remove("hidden"); return;
+    }
+  } else {
+    const found = FALLBACK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase() && u.pass === password);
+    if (!found) { errEl.textContent = "Invalid dummy email or password (use demo123)."; errEl.classList.remove("hidden"); return; }
+    STATE.user = { email: found.email, full_name: found.full_name, role: found.role };
+  }
+
+  document.getElementById("view-login").classList.add("hidden");
+  document.getElementById("app-shell").classList.remove("hidden");
+  document.getElementById("user-pill").textContent = `${STATE.user.full_name} (${STATE.user.role})`;
+  document.getElementById("mode-pill").textContent = STATE.liveBackend
+    ? (STATE.gatewayReachable ? "Live FastMCP + LiteLLM" : "FastMCP (Demo Mode)")
+    : "Offline Demo";
+
+  await loadPersonas();
+  await refreshTests();
+  showView("dashboard");
+}
+
+function logout() {
+  STATE.user = null;
+  STATE.currentTest = null;
+  document.getElementById("app-shell").classList.add("hidden");
+  document.getElementById("view-login").classList.remove("hidden");
+}
+
+function showView(viewName) {
+  ["dashboard", "results", "personas"].forEach(v => {
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+  });
+}
+
+function goDashboard() { refreshTests(); showView("dashboard"); }
+function backToResults() { showView("results"); renderResultsPage(); }
+
+async function loadPersonas() {
+  if (STATE.liveBackend) {
+    const [pRes, fRes] = await Promise.all([fetch("/api/personas"), fetch("/api/personas/filters")]);
+    STATE.personas = (await pRes.json()).personas || [];
+    STATE.filterOpts = await fRes.json();
+  } else {
+    STATE.personas = FALLBACK_PERSONAS;
+    STATE.filterOpts = {
+      total_personas: FALLBACK_PERSONAS.length,
+      age_min: 18, age_max: 27,
+      gender: [...new Set(FALLBACK_PERSONAS.map(p => p.individual_attributes.gender))].sort(),
+      marital_status: [...new Set(FALLBACK_PERSONAS.map(p => p.individual_attributes.marital_status))].sort(),
+      education_level: [...new Set(FALLBACK_PERSONAS.map(p => p.individual_attributes.education_level))].sort(),
+      segment_tag: [...new Set(FALLBACK_PERSONAS.map(p => p.segment_tag))].sort(),
+      home_ownership_status: [...new Set(FALLBACK_PERSONAS.map(p => p.household_context.home_ownership_status))].sort(),
+      wealth_tier: [...new Set(FALLBACK_PERSONAS.map(p => p.household_context.wealth_tier))].sort()
+    };
+  }
+}
+
+async function refreshTests() {
+  if (STATE.liveBackend) {
+    const [tRes, aRes] = await Promise.all([
+      fetch("/api/tests?owner=" + encodeURIComponent(STATE.user.email)),
+      fetch("/api/audit/summary")
+    ]);
+    STATE.tests = (await tRes.json()).tests || [];
+    updateCostPill(await aRes.json());
+  } else {
+    STATE.tests = getOfflineTests().filter(t => t.owner_email.toLowerCase() === STATE.user.email.toLowerCase());
+  }
+  renderDashboard();
+}
+
+// =========================================================================
+// PAGE 1: DASHBOARD
+// =========================================================================
+function renderDashboard() {
+  const q = (document.getElementById("dash-search").value || "").toLowerCase();
+  const stFilter = document.getElementById("dash-status").value;
+  const rsFilter = document.getElementById("dash-result").value;
+  const rows = STATE.tests.filter(t => {
+    if (q && !t.name.toLowerCase().includes(q)) return false;
+    if (stFilter !== "all" && t.status !== stFilter) return false;
+    if (rsFilter !== "all" && t.result !== rsFilter) return false;
+    return true;
+  });
+
+  const openCnt = STATE.tests.filter(t => t.status === "Open").length;
+  const accCnt = STATE.tests.filter(t => t.result === "Accept").length;
+  const rejCnt = STATE.tests.filter(t => t.result === "Reject").length;
+  document.getElementById("dash-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">My Concept Tests</div><div class="kpi-value">${STATE.tests.length}</div><div class="kpi-sub">Scoped to ${esc(STATE.user.full_name)}</div></div>
+    <div class="kpi"><div class="kpi-label">Open (Pending)</div><div class="kpi-value" style="color:#2E75B6;">${openCnt}</div><div class="kpi-sub">Awaiting sign-off</div></div>
+    <div class="kpi"><div class="kpi-label">Accepted / Rejected</div><div class="kpi-value" style="color:#15803D;">${accCnt} / <span style="color:#B91C1C;">${rejCnt}</span></div><div class="kpi-sub">Closed tests</div></div>
+    <div class="kpi"><div class="kpi-label">Cohort Pool</div><div class="kpi-value">${STATE.personas.length}</div><div class="kpi-sub">Persona 1–${STATE.personas.length} (anonymous)</div></div>
+  `;
+
+  const tbody = document.getElementById("dash-tbody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#5A6B7F;padding:24px;">No concept tests match. Click <strong>+ New Concept Test</strong> to create one.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(t => {
+    const srcLabel = t.source_mode === "live_gateway_groq" ? "Live Groq" : (t.source_mode === "demo_simulation" ? "Demo Sim" : "Seed Demo");
+    const stBadge = t.status === "Open" ? `<span class="badge badge-open">Open</span>` : `<span class="badge badge-closed">Closed</span>`;
+    const rCls = t.result === "Accept" ? "badge-accept" : (t.result === "Reject" ? "badge-reject" : "badge-pending");
+    return `<tr>
+      <td><strong>${esc(t.name)}</strong><br><span class="badge badge-synthetic" style="margin-top:3px;">SYNTHETIC</span></td>
+      <td>${esc(srcLabel)}</td>
+      <td>${t.concept_count}</td>
+      <td>${t.persona_count}</td>
+      <td>${stBadge}</td>
+      <td><span class="badge ${rCls}">${esc(t.result)}</span></td>
+      <td>$${Number(t.total_cost_usd || 0).toFixed(4)}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" onclick="openTestResults('${esc(t.test_id)}')">View Results</button></td>
+    </tr>`;
+  }).join("");
+}
+
+// =========================================================================
+// NEW CONCEPT TEST MODAL
+// =========================================================================
+function openNewTestModal() {
+  document.getElementById("modal-error").classList.add("hidden");
+  document.getElementById("run-status-msg").textContent = "";
+  document.getElementById("nt-name").value = "";
+  document.getElementById("nt-demo-mode").checked = !STATE.liveBackend || !STATE.gatewayReachable;
+  resetCohortFilters();
+
+  STATE.modalConcepts = [
+    { name: "", description: "", image_data_uri: "", image_detail: "low" },
+    { name: "", description: "", image_data_uri: "", image_detail: "low" }
+  ];
+  STATE.modalQuestions = [
+    { text: "How likely are you to consider buying this concept?", question_type: "rating_scale" },
+    { text: "What appeals most or feels off-putting about this concept?", question_type: "open_text" }
+  ];
+  renderModalConcepts();
+  renderModalQuestions();
+  document.getElementById("modal-new").classList.remove("hidden");
+}
+
+function closeNewTestModal() {
+  document.getElementById("modal-new").classList.add("hidden");
+}
+
+function resetCohortFilters() {
+  const fo = STATE.filterOpts || { age_min: 18, age_max: 27 };
+  STATE.modalFilters = {
+    min_age: fo.age_min, max_age: fo.age_max,
+    gender: [], marital_status: [], education_level: [], segment_tag: [],
+    home_ownership_status: [], wealth_tier: []
+  };
+  renderDynamicFilters();
+}
+
+function renderDynamicFilters() {
+  const fo = STATE.filterOpts;
+  if (!fo) return;
+  const f = STATE.modalFilters;
+  const checkBlock = (key, title, vals) => `
+    <div class="f-group">
+      <div class="f-group-title">${esc(title)}</div>
+      ${vals.map(v => `
+        <label class="chk-row">
+          <input type="checkbox" ${f[key].includes(v) ? "checked" : ""} onchange="toggleFilterVal('${key}', '${esc(v)}', this.checked)">
+          <span>${esc(v.replace(/_/g, " "))}</span>
+        </label>
+      `).join("")}
+    </div>`;
+
+  document.getElementById("dynamic-filters").innerHTML = `
+    <div class="f-group">
+      <div class="f-group-title">Age Band (Person)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <input type="number" min="18" max="27" value="${f.min_age}" onchange="STATE.modalFilters.min_age=Number(this.value||18);updateFilterPreview();" placeholder="Min">
+        <input type="number" min="18" max="27" value="${f.max_age}" onchange="STATE.modalFilters.max_age=Number(this.value||27);updateFilterPreview();" placeholder="Max">
+      </div>
+    </div>
+    ${checkBlock("gender", "Gender (Person)", fo.gender)}
+    ${checkBlock("marital_status", "Marital Status (Person)", fo.marital_status)}
+    ${checkBlock("education_level", "Education (Person)", fo.education_level)}
+    ${checkBlock("segment_tag", "Audience Segment", fo.segment_tag)}
+    ${checkBlock("home_ownership_status", "Homeowner (Household)", fo.home_ownership_status)}
+    ${checkBlock("wealth_tier", "Wealth Index Tier (Household)", fo.wealth_tier)}
+  `;
+  updateFilterPreview();
+}
+
+function toggleFilterVal(key, val, checked) {
+  const arr = STATE.modalFilters[key];
+  const idx = arr.indexOf(val);
+  if (checked && idx === -1) arr.push(val);
+  if (!checked && idx !== -1) arr.splice(idx, 1);
+  updateFilterPreview();
+}
+
+function getFilteredModalPersonas() {
+  const f = STATE.modalFilters;
+  return STATE.personas.filter(p => {
+    const ind = p.individual_attributes, hh = p.household_context;
+    if (ind.age < f.min_age || ind.age > f.max_age) return false;
+    if (f.gender.length && !f.gender.includes(ind.gender)) return false;
+    if (f.marital_status.length && !f.marital_status.includes(ind.marital_status)) return false;
+    if (f.education_level.length && !f.education_level.includes(ind.education_level)) return false;
+    if (f.segment_tag.length && !f.segment_tag.includes(p.segment_tag)) return false;
+    if (f.home_ownership_status.length && !f.home_ownership_status.includes(hh.home_ownership_status)) return false;
+    if (f.wealth_tier.length && !f.wealth_tier.includes(hh.wealth_tier)) return false;
+    return true;
+  });
+}
+
+function updateFilterPreview() {
+  const matched = getFilteredModalPersonas();
+  document.getElementById("filter-match-count").textContent = `${matched.length} / ${STATE.personas.length} personas selected`;
+  document.getElementById("filter-chips").innerHTML = matched.map(p =>
+    `<span class="p-chip" title="${esc(p.display_label)} · Age ${p.individual_attributes.age} · ${esc(p.segment_tag)} · Q:${p.individual_attributes.product_quality_score_1_7}/7">${esc(p.avatar_code)}</span>`
+  ).join("") || `<span style="font-size:12px;color:#B91C1C;">No personas match these filters.</span>`;
+}
+
+function addConceptCard() {
+  if (STATE.modalConcepts.length >= 3) return;
+  STATE.modalConcepts.push({ name: "", description: "", image_data_uri: "", image_detail: "low" });
+  renderModalConcepts();
+}
+function removeConceptCard(idx) {
+  if (STATE.modalConcepts.length <= 1) return;
+  STATE.modalConcepts.splice(idx, 1);
+  renderModalConcepts();
+}
+function handleConceptImg(idx, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { STATE.modalConcepts[idx].image_data_uri = reader.result; renderModalConcepts(); };
+  reader.readAsDataURL(file);
+}
+function useSampleConceptImg(idx) {
+  const palettes = [["#1E3A5F","#2E75B6"],["#14532D","#0F766E"],["#4C1D95","#6D28D9"]];
+  const [a, b] = palettes[idx % 3];
+  const c = STATE.modalConcepts[idx];
+  c.image_data_uri = makeMockSvgDataUri(c.name || `Concept ${idx + 1}`, (c.description || "Gen Z Test Creative").slice(0, 38), a, b);
+  renderModalConcepts();
+}
+
+function renderModalConcepts() {
+  document.getElementById("btn-add-concept").disabled = STATE.modalConcepts.length >= 3;
+  document.getElementById("modal-concepts").innerHTML = STATE.modalConcepts.map((c, idx) => `
+    <div class="concept-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#16324F;">Concept ${idx + 1}</strong>
+        ${STATE.modalConcepts.length > 1 ? `<button type="button" class="btn btn-sm btn-danger" onclick="removeConceptCard(${idx})">Remove</button>` : ""}
+      </div>
+      <div class="concept-card-grid">
+        <div>
+          <div class="img-drop">
+            ${c.image_data_uri ? `<img src="${c.image_data_uri}" alt="Concept ${idx+1}">` : `<div style="padding:8px;"><strong>Image Required *</strong><br>PNG / JPG / WEBP</div>`}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">
+            <label class="btn btn-outline btn-sm" style="justify-content:center;cursor:pointer;">
+              Upload Image
+              <input type="file" accept="image/*" class="hidden" onchange="handleConceptImg(${idx}, this)">
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" style="justify-content:center;font-size:11px;" onclick="useSampleConceptImg(${idx})">Use Sample Mockup</button>
+          </div>
+        </div>
+        <div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Concept Name *</label>
+            <input type="text" value="${esc(c.name)}" placeholder="e.g., Eco Cotton Tee ($28)" oninput="STATE.modalConcepts[${idx}].name=this.value">
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Description</label>
+            <textarea rows="2" placeholder="Price, key benefit, channel..." oninput="STATE.modalConcepts[${idx}].description=this.value">${esc(c.description)}</textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Vision Model (Groq)</label>
+            <div style="padding:7px 9px;background:#EFF6FC;border:1px solid #C9DDF2;border-radius:7px;font-size:12px;color:#16324F;">
+              <strong>qwen/qwen3.8-27b</strong> (~2,048 img tokens/concept &bull; Free tier cap: 100 req/day)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function addQuestionRow(qtype) {
+  STATE.modalQuestions.push({ text: "", question_type: qtype });
+  renderModalQuestions();
+}
+function removeQuestionRow(idx) {
+  if (STATE.modalQuestions.length <= 1) return;
+  STATE.modalQuestions.splice(idx, 1);
+  renderModalQuestions();
+}
+function renderModalQuestions() {
+  document.getElementById("modal-questions").innerHTML = STATE.modalQuestions.map((q, idx) => `
+    <div class="q-row">
+      <input type="text" value="${esc(q.text)}" placeholder="Enter question text..." oninput="STATE.modalQuestions[${idx}].text=this.value" style="padding:7px 9px;border:1px solid #D7E1EC;border-radius:7px;">
+      <select onchange="STATE.modalQuestions[${idx}].question_type=this.value" style="padding:7px 8px;border:1px solid #D7E1EC;border-radius:7px;">
+        <option value="rating_scale" ${q.question_type==="rating_scale"?"selected":""}>Rating Scale (1–5)</option>
+        <option value="open_text" ${q.question_type==="open_text"?"selected":""}>Open Text</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-outline" title="Delete question" onclick="removeQuestionRow(${idx})" style="padding:6px 0;justify-content:center;">&times;</button>
+    </div>
+  `).join("");
+}
+
+async function handleQuestionUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const errEl = document.getElementById("modal-error");
+  errEl.classList.add("hidden");
+
+  if (STATE.liveBackend) {
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const resp = await fetch("/api/questions/parse", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!resp.ok) { errEl.textContent = data.error || "Could not parse file."; errEl.classList.remove("hidden"); return; }
+      if (data.questions && data.questions.length) {
+        STATE.modalQuestions = data.questions.map(q => ({ text: q.text, question_type: q.question_type }));
+        renderModalQuestions();
+      }
+    } catch (err) {
+      errEl.textContent = "Upload error: " + err.message; errEl.classList.remove("hidden");
+    }
+  } else {
+    if (!file.name.toLowerCase().endsWith(".txt") && !file.name.toLowerCase().endsWith(".md")) {
+      errEl.textContent = "PDF/DOCX parsing requires the live FastMCP server. Upload a .txt file in Offline mode or type questions below.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    const txt = await file.text();
+    const lines = txt.split(/\r?\n/).map(l => l.replace(/^\s*(?:Q\d+[:.)]?|\d+[:.)]|[-*•])\s*/, "").trim()).filter(l => l.length >= 10);
+    if (lines.length) {
+      STATE.modalQuestions = lines.slice(0, 8).map(l => ({
+        text: l,
+        question_type: /rate|scale|1-5|1 to 5|likely|score|appealing/i.test(l) ? "rating_scale" : "open_text"
+      }));
+      renderModalQuestions();
+    }
+  }
+  input.value = "";
+}
+
+async function submitNewConceptTest() {
+  const errEl = document.getElementById("modal-error");
+  const statusEl = document.getElementById("run-status-msg");
+  errEl.classList.add("hidden");
+
+  const name = document.getElementById("nt-name").value.trim();
+  const matched = getFilteredModalPersonas();
+  const demoMode = document.getElementById("nt-demo-mode").checked;
+
+  if (!name) { errEl.textContent = "Please enter a Concept Test Name."; errEl.classList.remove("hidden"); return; }
+  if (!matched.length) { errEl.textContent = "Target base is 0 personas. Loosen your filters."; errEl.classList.remove("hidden"); return; }
+  if (!demoMode && matched.length * STATE.modalConcepts.length > 100) { errEl.textContent = `Heads up: ${matched.length} personas × ${STATE.modalConcepts.length} concepts = ${matched.length * STATE.modalConcepts.length} Groq vision calls (exceeds the 100 req/day free tier). Filter to ≤30 personas, use Demo Mode, or upgrade to Groq Developer plan.`; errEl.classList.remove("hidden"); return; }
+  for (let i = 0; i < STATE.modalConcepts.length; i++) {
+    const c = STATE.modalConcepts[i];
+    if (!c.name.trim()) { errEl.textContent = `Concept ${i+1} name is required.`; errEl.classList.remove("hidden"); return; }
+    if (!c.image_data_uri) { errEl.textContent = `Concept ${i+1} requires a mandatory image (upload one or click 'Use Sample Mockup').`; errEl.classList.remove("hidden"); return; }
+  }
+  const cleanQs = STATE.modalQuestions.filter(q => q.text.trim().length > 0);
+  if (!cleanQs.length) { errEl.textContent = "Please enter at least 1 question."; errEl.classList.remove("hidden"); return; }
+
+  const btn = document.getElementById("btn-generate");
+  btn.disabled = true;
+  statusEl.textContent = demoMode ? "Generating demo responses..." : "Running LiteLLM -> Groq (qwen3.8-27b) + local SSR...";
+
+  try {
+    if (STATE.liveBackend) {
+      const resp = await fetch("/api/tests/run", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, owner_email: STATE.user.email,
+          filters: STATE.modalFilters,
+          concepts: STATE.modalConcepts,
+          questions: cleanQs,
+          demo_mode: demoMode
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errEl.textContent = data.error || "Run failed."; errEl.classList.remove("hidden");
+        return;
+      }
+      STATE.currentTest = data.test;
+    } else {
+      const tid = "test_" + Math.random().toString(36).slice(2, 10);
+      const concepts = STATE.modalConcepts.map((c, idx) => ({
+        concept_id: "c" + (idx + 1), name: c.name.trim(), description: c.description.trim() || c.name.trim(),
+        image_ref: c.image_data_uri, image_detail: c.image_detail
+      }));
+      const questions = cleanQs.map((q, idx) => ({
+        question_id: "q" + (idx + 1), text: q.text.trim(), question_type: q.question_type,
+        scale_min: q.question_type === "rating_scale" ? 1 : null,
+        scale_max: q.question_type === "rating_scale" ? 5 : null
+      }));
+      const obj = buildOfflineTestObj(tid, STATE.user.email, name, "demo_simulation", "Open", "Pending", "", matched, concepts, questions);
+      const all = getOfflineTests();
+      all.unshift(obj);
+      saveOfflineTests(all);
+      STATE.currentTest = obj;
+    }
+
+    closeNewTestModal();
+    STATE.activeTab = "overall";
+    STATE.reviewChoice = null;
+    await refreshTests();
+    showView("results");
+    renderResultsPage();
+  } catch (err) {
+    errEl.textContent = "Error: " + err.message; errEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    statusEl.textContent = "";
+  }
+}
+
+// =========================================================================
+// PAGE 2: TABBED RESULTS
+// =========================================================================
+async function openTestResults(testId) {
+  if (STATE.liveBackend) {
+    const resp = await fetch("/api/tests/" + encodeURIComponent(testId));
+    const data = await resp.json();
+    STATE.currentTest = data.test;
+  } else {
+    STATE.currentTest = getOfflineTests().find(t => t.test_id === testId);
+  }
+  if (!STATE.currentTest) return;
+  STATE.activeTab = "overall";
+  STATE.reviewChoice = STATE.currentTest.result === "Accept" ? "accept" : (STATE.currentTest.result === "Reject" ? "reject" : null);
+  showView("results");
+  renderResultsPage();
+}
+
+function renderResultsPage() {
+  const t = STATE.currentTest;
+  if (!t) return;
+  document.getElementById("res-title").textContent = t.name;
+  const rCls = t.result === "Accept" ? "badge-accept" : (t.result === "Reject" ? "badge-reject" : "badge-pending");
+  const srcLabel = t.source_mode === "live_gateway_groq" ? "Live Groq API" : (t.source_mode === "demo_simulation" ? "Demo Simulation" : "Seed Demo");
+  document.getElementById("res-badges").innerHTML = `
+    <span class="badge badge-synthetic">SYNTHETIC</span>
+    <span class="badge badge-neutral">${esc(srcLabel)}</span>
+    <span class="badge ${t.status==="Open"?"badge-open":"badge-closed"}">${esc(t.status)}</span>
+    <span class="badge ${rCls}">${esc(t.result)}</span>
+  `;
+
+  const tabsHtml = [
+    `<button type="button" class="tab-btn ${STATE.activeTab==="overall"?"active":""}" onclick="switchResultTab('overall')">Overall Comparison</button>`,
+    ...t.concepts.map((c, idx) =>
+      `<button type="button" class="tab-btn ${STATE.activeTab===c.concept_id?"active":""}" onclick="switchResultTab('${c.concept_id}')">Concept ${idx+1}: ${esc(c.name.slice(0,26))}</button>`
+    )
+  ].join("");
+  document.getElementById("res-tabs").innerHTML = tabsHtml;
+
+  const contentEl = document.getElementById("res-tab-content");
+  if (STATE.activeTab === "overall") {
+    contentEl.innerHTML = renderOverallTab(t);
+  } else {
+    const c = t.concepts.find(x => x.concept_id === STATE.activeTab) || t.concepts[0];
+    contentEl.innerHTML = renderConceptTab(t, c);
+  }
+
+  // Review Card state
+  document.getElementById("review-comment").value = t.reviewer_comment || "";
+  document.getElementById("review-current-badge").className = "badge " + rCls;
+  document.getElementById("review-current-badge").textContent = t.result === "Pending" ? "Pending Review" : `${t.result} (Closed)`;
+  document.getElementById("review-feedback").classList.add("hidden");
+  syncReviewButtons();
+}
+
+function switchResultTab(tabId) { STATE.activeTab = tabId; renderResultsPage(); }
+
+function renderOverallTab(t) {
+  return (t.overall || []).map(oq => {
+    const isRating = oq.question_type === "rating_scale";
+    const winnerLabel = isRating ? `${oq.winner_score} / 5 avg` : `${oq.winner_score}% positive`;
+    const bars = oq.comparisons.map(cp => {
+      const val = isRating ? cp.avg_rating : cp.positive_pct;
+      const pct = isRating ? (val / 5) * 100 : val;
+      const isWin = cp.concept_id === oq.winner_concept_id;
+      return `<div class="bar-row">
+        <div style="font-weight:${isWin?"800":"600"};color:#16324F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cp.concept_name)}</div>
+        <div class="bar-track"><div class="bar-fill ${isWin?"winner":""}" style="width:${Math.max(2,pct)}%;"></div></div>
+        <div style="font-weight:700;text-align:right;">${isRating ? val.toFixed(2) : val.toFixed(1)+"%"}</div>
+      </div>`;
+    }).join("");
+
+    let driftHtml = "";
+    if (isRating && oq.validation) {
+      const v = oq.validation;
+      const badgeCls = v.escalation_status === "green" ? "badge-green" : (v.escalation_status === "red" ? "badge-red" : "badge-amber");
+      driftHtml = `<div class="drift-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:12.5px;color:#16324F;">Human Benchmark Validation &amp; Drift Check</strong>
+          <span class="badge ${badgeCls}">${esc(v.escalation_status.toUpperCase())}</span>
+        </div>
+        <div class="drift-stats">
+          <span><strong>Sample N:</strong> ${v.sample_size} (±${v.margin_of_error_pp} pp MoE)</span>
+          <span><strong>MAE:</strong> ${v.mae_rating != null ? v.mae_rating + " (" + v.mae_pct_points + " pp)" : "No match"}</span>
+          <span><strong>Spearman &rho;:</strong> ${v.spearman_rho != null ? v.spearman_rho : "N/A"}</span>
+          <span><strong>JS Divergence:</strong> ${v.avg_js_divergence != null ? v.avg_js_divergence : "N/A"}</span>
+          <span><strong>Zero-pick bins:</strong> ${v.zero_selection_bins}</span>
+        </div>
+        <div style="font-size:12px;color:#334155;margin-top:6px;">${esc(v.escalation_reason)}</div>
+      </div>`;
+    }
+
+    return `<div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:#5A6B7F;text-transform:uppercase;">${isRating ? "Rating Scale (SSR 1–5)" : "Open Text (% Positive Sentiment)"}</div>
+          <h3 style="font-size:15.5px;color:#16324F;margin-top:2px;">${esc(oq.text)}</h3>
+        </div>
+        <span class="badge badge-accept">Highest: ${esc(oq.winner_concept_name)} (${esc(winnerLabel)})</span>
+      </div>
+      ${bars}
+      ${driftHtml}
+    </div>`;
+  }).join("");
+}
+
+function buildSentimentDonutSvg(pos, neu, neg) {
+  const total = Math.max(1, pos + neu + neg);
+  const r = 42, circ = 2 * Math.PI * r;
+  const pLen = (pos / total) * circ;
+  const uLen = (neu / total) * circ;
+  const nLen = (neg / total) * circ;
+  return `<svg width="110" height="110" viewBox="0 0 110 110">
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="18"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="${pLen} ${circ}" transform="rotate(-90 55 55)"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="#D97706" stroke-width="18" stroke-dasharray="${uLen} ${circ}" stroke-dashoffset="${-pLen}" transform="rotate(-90 55 55)"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="${nLen} ${circ}" stroke-dashoffset="${-(pLen+uLen)}" transform="rotate(-90 55 55)"/>
+    <text x="55" y="59" text-anchor="middle" font-size="14" font-weight="800" fill="#16324F">${Math.round((pos/total)*100)}%</text>
+  </svg>`;
+}
+
+function renderConceptTab(t, c) {
+  const st = c.sentiment_totals || { positive: 0, neutral: 0, negative: 0 };
+  const stTotal = Math.max(1, st.positive + st.neutral + st.negative);
+  const hero = `<div class="card concept-hero">
+    <img src="${esc(c.image_ref)}" alt="${esc(c.name)}">
+    <div>
+      <span class="badge badge-synthetic" style="margin-bottom:6px;">SYNTHETIC RESPONSES</span>
+      <h3 style="font-size:18px;color:#16324F;">${esc(c.name)}</h3>
+      <p style="color:#475569;margin-top:4px;font-size:13.5px;">${esc(c.description)}</p>
+      <div style="margin-top:8px;font-size:12px;color:#5A6B7F;">Vision detail: <strong>${esc(c.image_detail || "low")}</strong> &bull; Base: <strong>${t.persona_ids.length} personas</strong></div>
+    </div>
+    <div>
+      <button type="button" class="btn btn-primary" onclick="openPersonaView('${esc(c.concept_id)}')">View Persona-Wise Answers &amp; Chat &rarr;</button>
+    </div>
+  </div>`;
+
+  const kpis = `<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Avg Rating (SSR)</div><div class="kpi-value">${c.avg_overall_rating != null ? c.avg_overall_rating.toFixed(2) : "N/A"}</div><div class="kpi-sub">Out of 5.00</div></div>
+    <div class="kpi"><div class="kpi-label">Positive Sentiment</div><div class="kpi-value" style="color:#15803D;">${Math.round((st.positive/stTotal)*100)}%</div><div class="kpi-sub">${st.positive} pos / ${st.neutral} neu / ${st.negative} neg</div></div>
+    <div class="kpi"><div class="kpi-label">Total Answers</div><div class="kpi-value">${c.response_count}</div><div class="kpi-sub">${t.questions.length} Qs × ${t.persona_ids.length} personas</div></div>
+    <div class="kpi"><div class="kpi-label">Est. Run Cost</div><div class="kpi-value">$${Number((t.run_meta && t.run_meta.total_cost_usd) || 0).toFixed(4)}</div><div class="kpi-sub">${esc(t.source_mode)}</div></div>
+  </div>`;
+
+  const qCards = c.questions.map(q => {
+    if (q.question_type === "rating_scale") {
+      const pmf = q.avg_pmf || [0.2,0.2,0.2,0.2,0.2];
+      const hist = q.rating_histogram || {};
+      const pmfRows = [1,2,3,4,5].map((b, i) => {
+        const pct = Math.round(pmf[i] * 100);
+        const cnt = hist[String(b)] || 0;
+        return `<div class="pmf-row">
+          <strong>${b} / 5</strong>
+          <div class="bar-track" style="height:14px;"><div class="bar-fill ${cnt===0?"zero":""}" style="width:${Math.max(1,pct)}%;"></div></div>
+          <span>${pct}% (${cnt})</span>
+        </div>`;
+      }).join("");
+      const quotes = (q.sample_quotes || []).map(qt => `
+        <div class="quote-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong>${esc(qt.display_label)}</strong><span class="badge badge-open">${qt.rating} / 5</span></div>
+          <div>${esc(qt.text)}</div>
+        </div>`).join("");
+      return `<div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div><div style="font-size:11.5px;color:#5A6B7F;font-weight:700;text-transform:uppercase;">Rating Scale (SSR PMF Distribution)</div><h4 style="font-size:15px;color:#16324F;">${esc(q.text)}</h4></div>
+          <div style="font-size:24px;font-weight:800;color:#2E75B6;">${q.avg_rating.toFixed(2)} <span style="font-size:13px;color:#5A6B7F;">/ 5</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;">
+          <div><div style="font-size:12px;font-weight:700;color:#16324F;margin-bottom:6px;">Average SSR Probability (picked count)</div>${pmfRows}</div>
+          <div><div style="font-size:12px;font-weight:700;color:#16324F;margin-bottom:6px;">Sample Anonymous Quotes</div>${quotes}</div>
+        </div>
+      </div>`;
+    }
+
+    const sc = q.sentiment_counts || { positive: 0, neutral: 0, negative: 0 };
+    const themes = (q.themes || []).map(th => `<span class="theme-pill">${esc(th.theme)} (${th.count})</span>`).join("") || `<span style="color:#5A6B7F;font-size:12px;">No repeated themes extracted.</span>`;
+    const quotes = (q.sample_quotes || []).map(qt => {
+      const sCls = qt.sentiment === "positive" ? "badge-accept" : (qt.sentiment === "negative" ? "badge-reject" : "badge-neutral");
+      return `<div class="quote-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><strong>${esc(qt.display_label)}</strong><span class="badge ${sCls}">${esc(qt.sentiment)}</span></div>
+        <div>${esc(qt.text)}</div>
+      </div>`;
+    }).join("");
+    return `<div class="card" style="margin-bottom:14px;">
+      <div style="font-size:11.5px;color:#5A6B7F;font-weight:700;text-transform:uppercase;">Open Text Sentiment &amp; Themes</div>
+      <h4 style="font-size:15px;color:#16324F;margin-bottom:12px;">${esc(q.text)}</h4>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;">
+        <div>
+          <div class="donut-wrap">
+            ${buildSentimentDonutSvg(sc.positive, sc.neutral, sc.negative)}
+            <div>
+              <div class="legend-item"><span class="dot" style="background:#16A34A;"></span>Positive: <strong>${sc.positive}</strong></div>
+              <div class="legend-item"><span class="dot" style="background:#D97706;"></span>Neutral: <strong>${sc.neutral}</strong></div>
+              <div class="legend-item"><span class="dot" style="background:#DC2626;"></span>Negative: <strong>${sc.negative}</strong></div>
+            </div>
+          </div>
+          <div style="margin-top:12px;"><div style="font-size:12px;font-weight:700;color:#16324F;margin-bottom:6px;">Top Keyword Themes</div>${themes}</div>
+        </div>
+        <div><div style="font-size:12px;font-weight:700;color:#16324F;margin-bottom:6px;">Sample Anonymous Quotes</div>${quotes}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return hero + kpis + qCards;
+}
+
+function pickReviewDecision(choice) { STATE.reviewChoice = choice; syncReviewButtons(); }
+function syncReviewButtons() {
+  document.getElementById("btn-pick-accept").classList.toggle("active", STATE.reviewChoice === "accept");
+  document.getElementById("btn-pick-reject").classList.toggle("active", STATE.reviewChoice === "reject");
+}
+
+async function saveReviewDecision() {
+  const fb = document.getElementById("review-feedback");
+  const comment = document.getElementById("review-comment").value.trim();
+  if (!STATE.reviewChoice) {
+    fb.className = "alert alert-error"; fb.textContent = "Select Accept or Reject first."; fb.classList.remove("hidden"); return;
+  }
+  if (comment.length < 2) {
+    fb.className = "alert alert-error"; fb.textContent = "Please add a reviewer comment."; fb.classList.remove("hidden"); return;
+  }
+
+  if (STATE.liveBackend) {
+    const resp = await fetch(`/api/tests/${encodeURIComponent(STATE.currentTest.test_id)}/review`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: STATE.reviewChoice, comment, reviewer_email: STATE.user.email })
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      fb.className = "alert alert-error"; fb.textContent = data.error || "Failed to save."; fb.classList.remove("hidden"); return;
+    }
+    STATE.currentTest.status = data.status;
+    STATE.currentTest.result = data.result;
+    STATE.currentTest.reviewer_comment = comment;
+  } else {
+    const all = getOfflineTests();
+    const t = all.find(x => x.test_id === STATE.currentTest.test_id);
+    if (t) {
+      t.status = "Closed"; t.result = STATE.reviewChoice === "accept" ? "Accept" : "Reject";
+      t.reviewer_comment = comment;
+      saveOfflineTests(all);
+      STATE.currentTest = t;
+    }
+  }
+  renderResultsPage();
+  const fb2 = document.getElementById("review-feedback");
+  fb2.className = "alert alert-info";
+  fb2.textContent = `Saved! Status updated to Closed · ${STATE.currentTest.result}.`;
+  fb2.classList.remove("hidden");
+}
+
+// =========================================================================
+// PAGE 3: PERSONA-WISE ANSWERS & LIVE CHAT
+// =========================================================================
+function openPersonaView(conceptId) {
+  STATE.p3ConceptId = conceptId || STATE.currentTest.concepts[0].concept_id;
+  STATE.p3PersonaId = STATE.currentTest.persona_ids[0];
+  STATE.p3SentFilter = "all";
+  document.getElementById("p3-search").value = "";
+  showView("personas");
+  renderP3Concepts();
+  renderPersonaList();
+  renderPersonaDetail();
+}
+
+function renderP3Concepts() {
+  document.getElementById("p3-concept-pills").innerHTML = STATE.currentTest.concepts.map((c, idx) =>
+    `<button type="button" class="btn btn-sm ${STATE.p3ConceptId===c.concept_id?"btn-navy":"btn-outline"}" onclick="switchP3Concept('${c.concept_id}')">Concept ${idx+1}</button>`
+  ).join("");
+}
+function switchP3Concept(cid) {
+  STATE.p3ConceptId = cid; renderP3Concepts(); renderPersonaList(); renderPersonaDetail();
+}
+function setP3Sent(s) { STATE.p3SentFilter = s; renderPersonaList(); }
+
+function getPersonaSentimentForConcept(pid) {
+  const rows = STATE.currentTest.responses.filter(r => r.concept_id === STATE.p3ConceptId && r.persona_id === pid);
+  const ot = rows.find(r => r.sentiment);
+  if (ot) return ot.sentiment;
+  const rt = rows.find(r => r.ssr_expected_rating != null);
+  if (rt) return rt.ssr_expected_rating >= 3.5 ? "positive" : (rt.ssr_expected_rating <= 2.5 ? "negative" : "neutral");
+  return "neutral";
+}
+
+function renderPersonaList() {
+  ["all","positive","neutral","negative"].forEach(s => {
+    document.getElementById("p3-sent-" + s).classList.toggle("btn-primary", STATE.p3SentFilter === s);
+    document.getElementById("p3-sent-" + s).classList.toggle("btn-outline", STATE.p3SentFilter !== s);
+  });
+  const q = (document.getElementById("p3-search").value || "").toLowerCase();
+  const ids = STATE.currentTest.persona_ids;
+  const list = ids.map(id => STATE.personas.find(p => p.persona_id === id)).filter(Boolean).filter(p => {
+    if (q && !(p.display_label.toLowerCase().includes(q) || p.segment_tag.toLowerCase().includes(q))) return false;
+    if (STATE.p3SentFilter !== "all" && getPersonaSentimentForConcept(p.persona_id) !== STATE.p3SentFilter) return false;
+    return true;
+  });
+
+  document.getElementById("p3-list").innerHTML = list.map(p => {
+    const sent = getPersonaSentimentForConcept(p.persona_id);
+    const sCls = sent === "positive" ? "badge-accept" : (sent === "negative" ? "badge-reject" : "badge-neutral");
+    const rRow = STATE.currentTest.responses.find(r => r.concept_id === STATE.p3ConceptId && r.persona_id === p.persona_id && r.ssr_expected_rating != null);
+    return `<div class="p-item ${STATE.p3PersonaId===p.persona_id?"active":""}" onclick="selectP3Persona(${p.persona_id})">
+      <div class="avatar">${esc(p.avatar_code)}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:#16324F;font-size:13px;">${esc(p.display_label)}</strong>
+          <span class="badge ${sCls}" style="font-size:10.5px;">${esc(sent)}</span>
+        </div>
+        <div style="font-size:11.5px;color:#5A6B7F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.segment_tag.replace(/_/g," "))}${rRow ? " · "+rRow.ssr_expected_rating+"/5" : ""}</div>
+      </div>
+    </div>`;
+  }).join("") || `<div style="color:#5A6B7F;font-size:12.5px;padding:10px;">No personas match filter.</div>`;
+}
+
+async function selectP3Persona(pid) {
+  STATE.p3PersonaId = pid; renderPersonaList(); await renderPersonaDetail();
+}
+
+function chatKey(tid, cid, pid) { return `${tid}::${cid}::${pid}`; }
+
+async function loadChatMessages(tid, cid, pid) {
+  const k = chatKey(tid, cid, pid);
+  if (STATE.liveBackend) {
+    const resp = await fetch(`/api/tests/${encodeURIComponent(tid)}/chat?concept_id=${encodeURIComponent(cid)}&persona_id=${pid}`);
+    const data = await resp.json();
+    STATE.chatCache[k] = data.messages || [];
+  } else {
+    try { STATE.chatCache[k] = JSON.parse(localStorage.getItem("gz_chat_" + k) || "[]"); }
+    catch (e) { STATE.chatCache[k] = []; }
+  }
+  return STATE.chatCache[k];
+}
+
+async function renderPersonaDetail() {
+  const p = STATE.personas.find(x => x.persona_id === STATE.p3PersonaId);
+  const c = STATE.currentTest.concepts.find(x => x.concept_id === STATE.p3ConceptId);
+  if (!p || !c) return;
+  const ind = p.individual_attributes, hh = p.household_context, nb = p.neighborhood_context;
+  const answers = STATE.currentTest.responses.filter(r => r.concept_id === c.concept_id && r.persona_id === p.persona_id);
+  const msgs = await loadChatMessages(STATE.currentTest.test_id, c.concept_id, p.persona_id);
+
+  const ansHtml = answers.map(a => {
+    const tag = a.ssr_expected_rating != null
+      ? `<span class="badge badge-open">SSR Rating: ${a.ssr_expected_rating} / 5</span>`
+      : `<span class="badge ${a.sentiment==="positive"?"badge-accept":(a.sentiment==="negative"?"badge-reject":"badge-neutral")}">${esc(a.sentiment)}</span>`;
+    return `<div class="quote-card" style="margin-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+        <strong style="color:#16324F;">${esc(a.question_text)}</strong>${tag}
+      </div>
+      <div>${esc(a.response_text)}</div>
+    </div>`;
+  }).join("");
+
+  const chatHtml = msgs.map(m => `<div class="bubble ${m.role==="user"?"user":"assistant"}">${esc(m.content)}</div>`).join("")
+    || `<div style="color:#5A6B7F;font-size:12.5px;text-align:center;padding:14px;">Ask <strong>${esc(p.display_label)}</strong> a follow-up question about <strong>${esc(c.name)}</strong>.</div>`;
+
+  document.getElementById("p3-detail").innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar" style="width:42px;height:42px;font-size:13px;">${esc(p.avatar_code)}</div>
+        <div>
+          <h3 style="font-size:18px;color:#16324F;">${esc(p.display_label)} <span class="badge badge-synthetic" style="vertical-align:middle;">SYNTHETIC</span></h3>
+          <div style="font-size:12.5px;color:#5A6B7F;">Segment: <strong>${esc(p.segment_tag.replace(/_/g," "))}</strong> &bull; Viewing: <strong>${esc(c.name)}</strong></div>
+        </div>
+      </div>
+
+      <div class="grain-grid">
+        <div class="grain-box">
+          <h4>Individual Attributes (Person)</h4>
+          Age: <strong>${ind.age}</strong> &bull; ${esc(ind.gender)}<br>
+          ${esc(ind.marital_status)} &bull; ${esc(ind.education_level)}<br>
+          Quality Driver: <strong>${ind.product_quality_score_1_7}/7</strong><br>
+          Social Awareness: <strong>${ind.social_awareness_score_1_7}/7</strong><br>
+          Online Passion: <strong>${ind.online_buyer_passion_0_9}/9</strong>
+        </div>
+        <div class="grain-box">
+          <h4>Household Context (Not Personal)</h4>
+          ${esc(hh.home_ownership_status)}<br>
+          Wealth Rank: <strong>${hh.wealth_ranking_index_0_19}/19</strong><br>
+          Tier: ${esc(hh.wealth_tier)}<br>
+          Stores: ${esc((hh.top_retailer_tiers || []).join(", "))}
+        </div>
+        <div class="grain-box">
+          <h4>Neighborhood (Zip+4 Area)</h4>
+          Upscale Living: <strong>${nb.upscale_living_pct_0_100}%</strong><br>
+          Area Quality Avg: <strong>${nb.avg_quality_score_1_7}/7</strong><br>
+          Area Social Avg: <strong>${nb.avg_social_awareness_1_7}/7</strong>
+        </div>
+      </div>
+
+      <h4 style="margin-top:14px;color:#16324F;font-size:13.5px;">Recorded Responses</h4>
+      ${ansHtml}
+
+      <div class="chat-box">
+        <div class="chat-head">
+          <span>Live Chat with ${esc(p.display_label)}</span>
+          <span style="font-size:11px;font-weight:500;color:#CBE0F5;">Context-locked to ${esc(c.name)}</span>
+        </div>
+        <div id="p3-chat-log" class="chat-log">${chatHtml}</div>
+        <div class="chat-chips">
+          <button type="button" class="chat-chip" onclick="sendChat('Why did you rate it this way?')">Why this rating?</button>
+          <button type="button" class="chat-chip" onclick="sendChat('What price feels fair to you?')">Fair price?</button>
+          <button type="button" class="chat-chip" onclick="sendChat('What would change your mind to buy?')">Change your mind?</button>
+          <button type="button" class="chat-chip" onclick="sendChat('Would you buy this online or in-store?')">Online vs store?</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="p3-chat-input" type="text" placeholder="Ask ${esc(p.display_label)} a follow-up..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button type="button" id="p3-chat-send" class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const logEl = document.getElementById("p3-chat-log");
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function sendChat(preset) {
+  const input = document.getElementById("p3-chat-input");
+  const msg = (preset || input.value).trim();
+  if (!msg) return;
+  input.value = "";
+  const tid = STATE.currentTest.test_id;
+  const cid = STATE.p3ConceptId;
+  const pid = STATE.p3PersonaId;
+  const btn = document.getElementById("p3-chat-send");
+  btn.disabled = true;
+
+  try {
+    if (STATE.liveBackend) {
+      const resp = await fetch(`/api/tests/${encodeURIComponent(tid)}/chat`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ concept_id: cid, persona_id: pid, message: msg })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert("Chat error: " + (data.error || "failed")); return; }
+      await renderPersonaDetail();
+    } else {
+      const p = STATE.personas.find(x => x.persona_id === pid);
+      const c = STATE.currentTest.concepts.find(x => x.concept_id === cid);
+      const k = chatKey(tid, cid, pid);
+      const hist = STATE.chatCache[k] || [];
+      hist.push({ role: "user", content: msg });
+      const low = msg.toLowerCase();
+      const tiers = (p.household_context.top_retailer_tiers || []).join(", ");
+      let reply = `Thinking as ${p.display_label} (${p.segment_tag.replace(/_/g," ")}), my take on "${c.name}" stays tied to quality (${p.individual_attributes.product_quality_score_1_7}/7) and household shopping habits (${tiers}).`;
+      if (low.includes("price") || low.includes("fair")) {
+        reply = `With a household wealth index of ${p.household_context.wealth_ranking_index_0_19}/19, I compare "${c.name}" against prices at ${tiers}. Clear value or a bundle discount helps a lot.`;
+      } else if (low.includes("change") || low.includes("mind")) {
+        reply = `Real durability specs and peer reviews matter more than hype for me (quality: ${p.individual_attributes.product_quality_score_1_7}/7, social awareness: ${p.individual_attributes.social_awareness_score_1_7}/7).`;
+      } else if (low.includes("online") || low.includes("store")) {
+        reply = p.individual_attributes.online_buyer_passion_0_9 >= 6
+          ? `My online passion is ${p.individual_attributes.online_buyer_passion_0_9}/9—I would gladly buy online with easy returns.`
+          : `I prefer seeing things physically at ${tiers} first (online passion: ${p.individual_attributes.online_buyer_passion_0_9}/9).`;
+      }
+      hist.push({ role: "assistant", content: reply });
+      localStorage.setItem("gz_chat_" + k, JSON.stringify(hist));
+      await renderPersonaDetail();
+    }
+  } finally {
+    const b2 = document.getElementById("p3-chat-send");
+    if (b2) b2.disabled = false;
+  }
+}
+
+init();
+</script>
+</body>
+</html>

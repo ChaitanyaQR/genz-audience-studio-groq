@@ -1,0 +1,92 @@
+# LiteLLM AI Gateway Configuration for Groq API (litellm[proxy]==1.115.1)
+# Provides: Fallback, Pre-call Guardrails, Exact Caching, Cost Tracking & Observability
+#
+# Start with:
+#   litellm --config litellm_config.yaml --host 127.0.0.1 --port 4000
+
+model_list:
+  # Vision + text concept evaluation (active Groq multimodal model, Dec 2026)
+  # Preview model: $0.80 input / $4.00 output per 1M tok; 2,048 tok/image; max 3 images
+  - model_name: persona-vision
+    litellm_params:
+      model: groq/qwen/qwen3.8-27b
+      api_key: os.environ/GROQ_API_KEY
+
+  # Primary text follow-up chat (Production Groq model, Dec 2026)
+  # $0.33 input / $0.17 cached / $0.71 output per 1M tok; supports prompt caching
+  - model_name: persona-chat
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+
+  # Fast fallback / secondary text model (Production Groq model, Dec 2026)
+  # $0.17 input / $0.09 cached / $0.36 output per 1M tok; ~1,000 tps; supports prompt caching
+  - model_name: persona-chat-fallback
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+
+  # Intentionally broken primary ONLY for testing automatic failover in step1_gateway_test.py
+  - model_name: persona-fallback-test
+    litellm_params:
+      model: groq/nonexistent-model-test
+      api_key: os.environ/GROQ_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  timeout: 45
+  allowed_fails: 2
+  cooldown_time: 30
+  # Note: LiteLLM requires fallback targets to be YAML lists
+  fallbacks:
+    - persona-vision: [persona-chat]
+    - persona-chat: [persona-chat-fallback]
+    - persona-fallback-test: [persona-chat-fallback]
+
+litellm_settings:
+  drop_params: true
+
+  # Exact-match response caching (in-memory for single-worker dev; swap to redis in prod)
+  cache: true
+  cache_params:
+    type: local
+    ttl: 600
+    supported_call_types: ["acompletion"]
+
+  # Local JSONL cost & observability logger (must reference a module-level INSTANCE)
+  callbacks:
+    - gateway_logger.proxy_handler_instance
+
+guardrails:
+  # 1) Block SSNs and accidental API keys (OpenAI sk- or Groq gsk_) before leaving your machine
+  - guardrail_name: block-ssn-and-secrets
+    litellm_params:
+      guardrail: custom_code
+      mode: pre_call
+      default_on: true
+      custom_code: |
+        def apply_guardrail(inputs, request_data, input_type):
+            for text in inputs["texts"]:
+                if regex_match(text, r"\b\d{3}-\d{2}-\d{4}\b"):
+                    return block("Blocked: SSN pattern detected in prompt.")
+                if regex_match(text, r"\b(?:sk|gsk)_[A-Za-z0-9_-]{16,128}\b"):
+                    return block("Blocked: API key pattern detected in prompt.")
+                if regex_match(text, r"\bsk-[A-Za-z0-9_-]{16,128}\b"):
+                    return block("Blocked: API key pattern detected in prompt.")
+            return allow()
+
+  # 2) Redact raw email addresses automatically before sending upstream to Groq
+  - guardrail_name: redact-emails
+    litellm_params:
+      guardrail: custom_code
+      mode: pre_call
+      default_on: true
+      custom_code: |
+        def apply_guardrail(inputs, request_data, input_type):
+            pattern = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}"
+            cleaned = [regex_replace(t, pattern, "[EMAIL REDACTED]") for t in inputs["texts"]]
+            return modify(texts=cleaned)
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
